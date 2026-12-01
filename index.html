@@ -4,14 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CWE / MPSC Online Assessment Mock Test</title>
-    <!-- PDF आणि Word फाईल्स वाचण्यासाठी लायब्ररी -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
         body { background-color: #f0f2f5; color: #333; }
-
-        /* --- SETUP PAGE (पहिला भाग) --- */
         #setup-page {
             max-width: 650px; margin: 40px auto; background: #fff; padding: 30px;
             border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
@@ -29,11 +26,7 @@
         .btn-primary:hover { background: #1a5bb8; }
         .btn-primary:disabled { background: #999; cursor: not-allowed; }
         #loading-msg { display: none; text-align: center; margin-top: 15px; color: #d9534f; font-weight: bold; }
-
-        /* --- EXAM PAGE (दुसरा भाग - इमेजप्रमाणे) --- */
         #exam-page { display: none; height: 100vh; flex-direction: column; background: #fff; }
-        
-        /* Top Header */
         .exam-header {
             background: #e3e6e8; padding: 8px 20px; display: flex; justify-content: space-between;
             align-items: center; border-bottom: 1px solid #bbb;
@@ -41,11 +34,7 @@
         .exam-title { font-size: 20px; font-weight: bold; color: #111; }
         .timer-box { text-align: right; font-size: 14px; }
         .timer-box strong { font-size: 16px; color: #000; }
-
-        /* Main Container */
         .exam-body { display: flex; flex: 1; overflow: hidden; }
-
-        /* Left Question Area */
         .question-area { flex: 1; display: flex; flex-direction: column; border-right: 1px solid #ccc; }
         .section-bar { background: #f8f9fa; padding: 8px 15px; border-bottom: 1px solid #ddd; }
         .section-tab {
@@ -66,8 +55,6 @@
         }
         .options label:hover { background: #f1f5f9; }
         .options input { margin-right: 10px; }
-
-        /* Bottom Action Buttons */
         .q-footer {
             padding: 10px 15px; background: #f8f9fa; border-top: 1px solid #ccc;
             display: flex; justify-content: space-between;
@@ -79,12 +66,9 @@
         .btn-exam:hover { background: #e9ecef; }
         .btn-save { background: #3b73b9; color: white; border-color: #2c5994; }
         .btn-save:hover { background: #2c5994; }
-
-        /* Right Sidebar (Palette) */
         .sidebar { width: 290px; background: #e8eef5; display: flex; flex-direction: column; }
         .candidate-info { padding: 10px; background: #fff; border-bottom: 1px solid #ccc; display: flex; align-items: center; gap: 10px; }
         .avatar { width: 45px; height: 45px; background: #555; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; }
-        .palette-header { padding: 8px 12px; font-size: 13px; font-weight: bold; background: #d5e1ef; }
         .palette-grid {
             padding: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
             overflow-y: auto; max-height: 280px;
@@ -93,21 +77,16 @@
             padding: 8px 0; text-align: center; border: 1px solid #999; cursor: pointer;
             font-weight: bold; font-size: 13px; background: #fff; color: #000; border-radius: 3px;
         }
-        /* Status Colors matching the screenshot */
         .status-not-visited { background: #fff; color: #000; }
         .status-not-answered { background: #d9534f; color: #fff; border-color: #b52b27; border-radius: 3px 3px 12px 12px; }
         .status-answered { background: #5cb85c; color: #fff; border-color: #3d8b3d; border-radius: 12px 12px 3px 3px; }
         .status-marked { background: #6f42c1; color: #fff; border-color: #512da8; border-radius: 50%; }
-
-        /* Legend & Submit */
         .legend { padding: 10px 12px; font-size: 12px; border-top: 1px solid #ccc; background: #fff; }
         .legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
         .legend-item { display: flex; align-items: center; gap: 6px; }
         .badge { width: 18px; height: 18px; display: inline-block; border: 1px solid #999; }
         .sidebar-footer { padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; background: #d5e1ef; }
         .btn-submit { grid-column: span 2; background: #28a745; color: white; border: none; padding: 10px; font-weight: bold; cursor: pointer; }
-
-        /* Result Modal */
         #result-modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.6); justify-content: center; align-items: center;
@@ -118,26 +97,20 @@
     </style>
 </head>
 <body>
-
-    <!-- १. सुरुवातीचे पेज (Setup Page) -->
     <div id="setup-page">
         <h1>AI Mock Test Generator (CBT)</h1>
-        
         <div class="form-group">
             <label>Google Gemini API Key (प्रश्न तयार करण्यासाठी आवश्यक):</label>
             <input type="password" id="api-key" placeholder="तुमची Gemini API Key येथे पेस्ट करा...">
         </div>
-
         <div class="form-group">
             <label>1. Upload Document (PDF, Word, Image किंवा Text फाईल):</label>
             <input type="file" id="doc-upload" accept=".pdf,.docx,.txt,image/*">
         </div>
-
         <div class="form-group">
             <label>किंवा येथे थेट माहिती/नोट्स पेस्ट करा (ऐच्छिक):</label>
             <textarea id="raw-text" rows="4" placeholder="जर फाईल नसेल तर मजकूर येथे पेस्ट करा..."></textarea>
         </div>
-
         <div class="form-group">
             <label>2. Choose Language (परीक्षेची भाषा निवडा):</label>
             <select id="exam-lang">
@@ -146,7 +119,6 @@
                 <option value="English">इंग्रजी (English)</option>
             </select>
         </div>
-
         <div class="form-group">
             <label>3. Select Time (परीक्षेचा वेळ निवडा):</label>
             <select id="exam-time">
@@ -156,7 +128,6 @@
                 <option value="60">60 मिनिटे</option>
             </select>
         </div>
-
         <div class="form-group">
             <label>प्रश्नांची संख्या (Number of Questions):</label>
             <select id="q-count">
@@ -166,12 +137,10 @@
                 <option value="20">20 प्रश्न</option>
             </select>
         </div>
-
         <button class="btn-primary" id="create-btn" onclick="startExamGeneration()">4. Create Exam</button>
         <div id="loading-msg">AI द्वारे प्रश्न आणि विधाने तयार होत आहेत, कृपया १५-२० सेकंद थांबा...</div>
     </div>
 
-    <!-- २. परीक्षा पेज (CBT Interface) -->
     <div id="exam-page">
         <div class="exam-header">
             <div class="exam-title">CWE Online Assessment Mock Test Assessment</div>
@@ -180,9 +149,7 @@
                 <div>Candidate</div>
             </div>
         </div>
-
         <div class="exam-body">
-            <!-- डावी बाजू: प्रश्न आणि पर्याय -->
             <div class="question-area">
                 <div class="section-bar">
                     <span class="section-tab">General Awareness</span>
@@ -191,9 +158,7 @@
                     <span id="q-number-label">Question No. 1</span>
                     <div>View In: <span id="display-lang" style="border:1px solid #999; padding:2px 6px;">Marathi</span></div>
                 </div>
-                <div class="q-content" id="q-content-box">
-                    <!-- प्रश्न येथे लोड होईल -->
-                </div>
+                <div class="q-content" id="q-content-box"></div>
                 <div class="q-footer">
                     <div>
                         <button class="btn-exam" onclick="markForReview()">Mark for Review & Next</button>
@@ -202,8 +167,6 @@
                     <button class="btn-exam btn-save" onclick="saveAndNext()">Save & Next</button>
                 </div>
             </div>
-
-            <!-- उजवी बाजू: Question Palette -->
             <div class="sidebar">
                 <div class="candidate-info">
                     <div class="avatar">C</div>
@@ -231,7 +194,6 @@
         </div>
     </div>
 
-    <!-- निकाल (Result Modal) -->
     <div id="result-modal">
         <div class="modal-content">
             <h2>परीक्षेचा निकाल (Exam Result)</h2>
@@ -241,20 +203,21 @@
     </div>
 
     <script>
+        if (!window.location.search.includes('_t=')) {
+            window.location.replace(window.location.pathname + '?_t=' + Date.now());
+        }
+
         let questions = [];
         let currentIndex = 0;
-        let userAnswers = []; // निवडलेला पर्याय (0, 1, 2, 3 किंवा null)
-        let questionStatus = []; // 'not-visited', 'not-answered', 'answered', 'marked'
+        let userAnswers = [];
+        let questionStatus = [];
         let timerInterval;
 
-        // PDF.js worker सेट करणे
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-        // फाईलमधून टेक्स्ट किंवा इमेज डेटा काढणे
         async function extractContent(file) {
             if (!file) return { type: 'text', data: '' };
             const fileName = file.name.toLowerCase();
-
             if (fileName.endsWith('.pdf')) {
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -265,29 +228,21 @@
                     text += content.items.map(item => item.str).join(' ') + '\n';
                 }
                 return { type: 'text', data: text };
-            } 
-            else if (fileName.endsWith('.docx')) {
+            } else if (fileName.endsWith('.docx')) {
                 const arrayBuffer = await file.arrayBuffer();
                 const result = await mammoth.extractRawText({ arrayBuffer });
                 return { type: 'text', data: result.value };
-            } 
-            else if (file.type.startsWith('image/')) {
+            } else if (file.type.startsWith('image/')) {
                 return new Promise((resolve) => {
                     const reader = new FileReader();
-                    reader.onload = () => {
-                        const base64 = reader.result.split(',')[1];
-                        resolve({ type: 'image', mimeType: file.type, data: base64 });
-                    };
+                    reader.onload = () => resolve({ type: 'image', mimeType: file.type, data: reader.result.split(',')[1] });
                     reader.readAsDataURL(file);
                 });
-            } 
-            else {
-                const text = await file.text();
-                return { type: 'text', data: text };
+            } else {
+                return { type: 'text', data: await file.text() };
             }
         }
 
-        // Gemini AI ला कॉल करून प्रश्न तयार करणे
         async function startExamGeneration() {
             const apiKey = document.getElementById('api-key').value.trim();
             const fileInput = document.getElementById('doc-upload').files[0];
@@ -304,13 +259,11 @@
             try {
                 const extracted = await extractContent(fileInput);
                 const combinedText = (extracted.type === 'text' ? extracted.data : '') + '\n' + rawText;
-
                 const prompt = `
-                You are an expert MPSC/UPSC/IBPS exam question setter. 
+                You are an expert MPSC/UPSC/IBPS exam question setter.
                 Create ${qCount} high-quality statement-based multiple-choice questions (विधाने आणि पर्याय असलेले प्रश्न) strictly based on the provided content.
                 Language of questions, statements, and options MUST be: ${lang}.
                 Format each question like competitive exams: a main question, 2 or 3 statements (A), (B), (C), and 4 or 5 combination options (e.g., "फक्त A आणि B", "फक्त B", "वरील सर्व", etc.).
-                
                 Return ONLY a valid JSON array with no markdown formatting, using this exact structure:
                 [
                   {
@@ -321,7 +274,6 @@
                   }
                 ]
                 `;
-
                 let parts = [{ text: prompt }];
                 if (extracted.type === 'image') {
                     parts.push({ inline_data: { mime_type: extracted.mimeType, data: extracted.data } });
@@ -334,18 +286,13 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: [{ parts: parts }] })
                 });
-
                 const data = await response.json();
                 if (data.error) throw new Error(data.error.message);
 
-                let aiText = data.candidates[0].content.parts[0].text;
-                aiText = aiText.replace(/```json/g, '').replace(/```/g, '').trim();
+                let aiText = data.candidates[0].content.parts[0].text.replace(/```json/g, '').replace(/```/g, '').trim();
                 questions = JSON.parse(aiText);
-
                 if (!questions || questions.length === 0) throw new Error("प्रश्न तयार होऊ शकले नाहीत.");
-
                 initExamInterface(lang);
-
             } catch (err) {
                 alert("त्रुटी आली: " + err.message);
                 document.getElementById('create-btn').disabled = false;
@@ -353,15 +300,12 @@
             }
         }
 
-        // दुसरे पेज (Exam UI) सुरू करणे
         function initExamInterface(lang) {
             document.getElementById('setup-page').style.display = 'none';
             document.getElementById('exam-page').style.display = 'flex';
             document.getElementById('display-lang').innerText = lang;
-
             userAnswers = new Array(questions.length).fill(null);
             questionStatus = new Array(questions.length).fill('not-visited');
-
             renderPalette();
             loadQuestion(0);
             startTimer(parseInt(document.getElementById('exam-time').value) * 60);
@@ -381,20 +325,15 @@
 
         function loadQuestion(index) {
             currentIndex = index;
-            if (questionStatus[index] === 'not-visited') {
-                questionStatus[index] = 'not-answered';
-            }
+            if (questionStatus[index] === 'not-visited') questionStatus[index] = 'not-answered';
             renderPalette();
 
             const q = questions[index];
             document.getElementById('q-number-label').innerText = `Question No. ${index + 1}`;
-
-            let statementsHtml = '';
-            if (q.statements && q.statements.length > 0) {
-                statementsHtml = `<div class="statements">` + q.statements.map(s => `<p>${s}</p>`).join('') + `</div>`;
-            }
-
-            let optionsHtml = `<div class="options">` + q.options.map((opt, i) => `
+            const statementsHtml = q.statements && q.statements.length > 0
+                ? `<div class="statements">` + q.statements.map(s => `<p>${s}</p>`).join('') + `</div>`
+                : '';
+            const optionsHtml = `<div class="options">` + q.options.map((opt, i) => `
                 <label>
                     <input type="radio" name="option" value="${i}" ${userAnswers[index] === i ? 'checked' : ''}>
                     ${opt}
@@ -409,8 +348,7 @@
         }
 
         function getSelectedOption() {
-            const radios = document.getElementsByName('option');
-            for (let r of radios) {
+            for (const r of document.getElementsByName('option')) {
                 if (r.checked) return parseInt(r.value);
             }
             return null;
@@ -420,24 +358,15 @@
             const selected = getSelectedOption();
             userAnswers[currentIndex] = selected;
             questionStatus[currentIndex] = (selected !== null) ? 'answered' : 'not-answered';
-            
-            if (currentIndex < questions.length - 1) {
-                loadQuestion(currentIndex + 1);
-            } else {
-                renderPalette();
-            }
+            if (currentIndex < questions.length - 1) loadQuestion(currentIndex + 1);
+            else renderPalette();
         }
 
         function markForReview() {
-            const selected = getSelectedOption();
-            userAnswers[currentIndex] = selected;
+            userAnswers[currentIndex] = getSelectedOption();
             questionStatus[currentIndex] = 'marked';
-
-            if (currentIndex < questions.length - 1) {
-                loadQuestion(currentIndex + 1);
-            } else {
-                renderPalette();
-            }
+            if (currentIndex < questions.length - 1) loadQuestion(currentIndex + 1);
+            else renderPalette();
         }
 
         function clearResponse() {
@@ -449,11 +378,10 @@
         function startTimer(seconds) {
             let remaining = seconds;
             timerInterval = setInterval(() => {
-                let mins = Math.floor(remaining / 60);
-                let secs = remaining % 60;
-                document.getElementById('timer-display').innerText = 
+                const mins = Math.floor(remaining / 60);
+                const secs = remaining % 60;
+                document.getElementById('timer-display').innerText =
                     `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-                
                 if (remaining <= 0) {
                     clearInterval(timerInterval);
                     alert("वेळ संपली आहे! तुमची परीक्षा आपोआप सबमिट होत आहे.");
@@ -466,17 +394,11 @@
         function submitExam() {
             clearInterval(timerInterval);
             let correct = 0, wrong = 0, unattempted = 0;
-
             questions.forEach((q, idx) => {
-                if (userAnswers[idx] === null) {
-                    unattempted++;
-                } else if (userAnswers[idx] === q.correctIndex) {
-                    correct++;
-                } else {
-                    wrong++;
-                }
+                if (userAnswers[idx] === null) unattempted++;
+                else if (userAnswers[idx] === q.correctIndex) correct++;
+                else wrong++;
             });
-
             document.getElementById('score-details').innerHTML = `
                 एकूण प्रश्न: <strong>${questions.length}</strong><br>
                 बरोबर उत्तरे: <strong style="color:green;">${correct}</strong><br>
@@ -485,7 +407,3 @@
                 एकूण गुण: <strong>${correct} / ${questions.length}</strong>
             `;
             document.getElementById('result-modal').style.display = 'flex';
-        }
-    </script>
-</body>
-</html>
